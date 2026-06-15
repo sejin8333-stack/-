@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>부천교회 홍보부 전도 체크</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#3a6ea5">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="전도체크">
+<style>
+  :root{
+    --primary:#3a6ea5;
+    --primary-light:#eaf1fa;
+    --accent:#e07a5f;
+    --gray:#888;
+    --border:#e0e0e0;
+    --bg:#f7f8fa;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:var(--bg);
+    color:#333;
+    padding-bottom:60px;
+  }
+  header{
+    background:var(--primary);
+    color:#fff;
+    padding:18px 16px;
+    text-align:center;
+    position:sticky;
+    top:0;
+    z-index:100;
+  }
+  header h1{margin:0;font-size:18px;}
+  header p{margin:4px 0 0;font-size:12px;opacity:.85;}
+
+  nav{
+    display:flex;
+    background:#fff;
+    border-bottom:1px solid var(--border);
+    position:sticky;
+    top:62px;
+    z-index:99;
+  }
+  nav button{
+    flex:1;
+    padding:12px 4px;
+    border:none;
+    background:none;
+    font-size:14px;
+    font-weight:600;
+    color:var(--gray);
+    cursor:pointer;
+    border-bottom:3px solid transparent;
+  }
+  nav button.active{
+    color:var(--primary);
+    border-bottom:3px solid var(--primary);
+  }
+
+  main{
+    max-width:720px;
+    margin:0 auto;
+    padding:14px;
+  }
+  .tab{display:none;}
+  .tab.active{display:block;}
+
+  .card{
+    background:#fff;
+    border-radius:10px;
+    padding:14px;
+    margin-bottom:12px;
+    box-shadow:0 1px 3px rgba(0,0,0,.06);
+  }
+  .card h2{margin:0 0 10px;font-size:15px;color:var(--primary);}
+
+  .date-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:10px;
+  }
+  .date-row input[type=date]{
+    padding:6px 8px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    font-size:14px;
+  }
+
+  .member-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:12px 8px;
+    border-bottom:1px solid var(--border);
+  }
+  .member-row:last-child{border-bottom:none;}
+  .member-name{font-size:15px;font-weight:600;}
+  .member-meta{font-size:12px;color:var(--gray);margin-top:2px;}
+
+  .switch{
+    position:relative;
+    display:inline-block;
+    width:50px;
+    height:28px;
+  }
+  .switch input{opacity:0;width:0;height:0;}
+  .slider{
+    position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;
+    background:#ccc;border-radius:28px;transition:.2s;
+  }
+  .slider:before{
+    position:absolute;content:"";height:22px;width:22px;left:3px;bottom:3px;
+    background:#fff;border-radius:50%;transition:.2s;
+  }
+  .switch input:checked + .slider{background:var(--primary);}
+  .switch input:checked + .slider:before{transform:translateX(22px);}
+
+  .summary-bar{
+    display:flex;
+    gap:8px;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+  }
+  .summary-pill{
+    background:var(--primary-light);
+    color:var(--primary);
+    border-radius:20px;
+    padding:6px 12px;
+    font-size:12px;
+    font-weight:600;
+  }
+
+  label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    margin:10px 0 4px;
+    color:#555;
+  }
+  input[type=text],input[type=tel],input[type=date],select,textarea{
+    width:100%;
+    padding:9px 10px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    font-size:14px;
+    font-family:inherit;
+  }
+  textarea{resize:vertical;min-height:60px;}
+
+  .section-title{
+    font-size:13px;
+    font-weight:800;
+    color:var(--primary);
+    margin:18px 0 4px;
+    padding-bottom:4px;
+    border-bottom:2px solid var(--primary-light);
+  }
+  .section-title:first-of-type{margin-top:6px;}
+
+  .day-checks{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .day-check{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    padding:6px 10px;
+    font-size:13px;
+    font-weight:500;
+    margin:0;
+    cursor:pointer;
+  }
+  .day-check input{width:auto;margin:0;}
+
+  .btn{
+    display:inline-block;
+    background:var(--primary);
+    color:#fff;
+    border:none;
+    padding:10px 18px;
+    border-radius:6px;
+    font-size:14px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:12px;
+  }
+  .btn.secondary{background:#fff;color:var(--primary);border:1px solid var(--primary);}
+  .btn.danger{background:#fff;color:#d9534f;border:1px solid #d9534f;}
+  .btn.small{padding:5px 10px;font-size:12px;margin-top:0;}
+
+  .target-card{
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:10px 12px;
+    margin-bottom:10px;
+  }
+  .target-card .top-row{
+    display:flex;justify-content:space-between;align-items:center;
+  }
+  .target-card .top-row .name{font-size:15px;font-weight:700;}
+  .stage-badge{
+    display:inline-block;
+    font-size:11px;
+    font-weight:700;
+    padding:3px 8px;
+    border-radius:12px;
+    background:var(--primary-light);
+    color:var(--primary);
+  }
+  .target-card .info{font-size:13px;color:#555;margin:6px 0;line-height:1.5;display:none;}
+  .target-card.open .info{display:block;}
+  .target-card .actions{display:none;gap:8px;margin-top:8px;}
+  .target-card.open .actions{display:flex;}
+  .target-card .top-row{cursor:pointer;}
+  .target-card .finder-line{font-size:12px;color:var(--gray);margin-top:2px;}
+
+  .log-entry{
+    border-bottom:1px solid var(--border);
+    padding:10px 0;
+    font-size:13px;
+  }
+  .log-entry:last-child{border-bottom:none;}
+  .log-entry .meta{color:var(--gray);font-size:12px;margin-top:2px;}
+
+  .member-log-card{
+    border:1px solid var(--border);
+    border-radius:8px;
+    margin-bottom:10px;
+    overflow:hidden;
+  }
+  .member-log-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:14px;
+    cursor:pointer;
+    background:#fff;
+  }
+  .member-log-header .name{font-size:15px;font-weight:700;}
+  .member-log-header .counts{font-size:12px;color:var(--gray);margin-top:2px;}
+  .member-log-body{
+    display:none;
+    padding:0 14px 14px;
+    border-top:1px solid var(--border);
+  }
+  .member-log-card.open .member-log-body{display:block;}
+  .member-log-card.open .member-log-header{background:var(--primary-light);}
+  .log-section-title{
+    font-size:12px;
+    font-weight:700;
+    color:var(--primary);
+    margin:12px 0 4px;
+  }
+
+  .filter-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+  }
+  .filter-row select, .filter-row input{
+    flex:1;
+    min-width:100px;
+  }
+
+  .empty{
+    text-align:center;
+    color:var(--gray);
+    padding:24px 0;
+    font-size:13px;
+  }
+
+  .modal-overlay{
+    display:none;
+    position:fixed;inset:0;
+    background:rgba(0,0,0,.4);
+    align-items:center;justify-content:center;
+    z-index:200;
+    padding:16px;
+  }
+  .modal-overlay.active{display:flex;}
+  .modal{
+    background:#fff;
+    border-radius:10px;
+    padding:18px;
+    width:100%;
+    max-width:480px;
+    max-height:90vh;
+    overflow-y:auto;
+  }
+  .modal h3{margin:0 0 10px;color:var(--primary);}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px;}
+
+  .stats-grid{
+    display:grid;
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+  }
+  .stat-box{
+    background:var(--primary-light);
+    border-radius:8px;
+    padding:12px;
+    text-align:center;
+  }
+  .stat-box .num{font-size:22px;font-weight:800;color:var(--primary);}
+  .stat-box .label{font-size:12px;color:#555;margin-top:2px;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>부천교회 홍보부 전도 체크</h1>
+  <p>매일 전도 체크 &amp; 대상자 누적 관리</p>
+</header>
+
+<nav>
+  <button class="tab-btn active" data-tab="daily">오늘 체크</button>
+  <button class="tab-btn" data-tab="targets">대상자 관리</button>
+  <button class="tab-btn" data-tab="log">누적 기록</button>
+  <button class="tab-btn" data-tab="stats">통계</button>
+  <button class="tab-btn" data-tab="entry">입떼기 분석</button>
+  <button class="tab-btn" data-tab="sync">동기화 설정</button>
+</nav>
+
+<main>
+
+  <!-- 오늘 체크 -->
+  <div class="tab active" id="tab-daily">
+    <div class="card">
+      <div class="date-row">
+        <h2 style="margin:0;">전도 체크</h2>
+        <input type="date" id="dailyDate">
+      </div>
+      <div class="summary-bar" id="dailySummary"></div>
+      <div id="memberList"></div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <input type="text" id="newMemberInput" placeholder="새 인원 이름" style="flex:1;padding:8px;border:1px solid var(--border);border-radius:6px;">
+        <button class="btn secondary" id="addMemberBtn">+ 추가</button>
+      </div>
+      <div id="memberMsg" style="color:#d9534f;font-size:13px;margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- 대상자 관리 -->
+  <div class="tab" id="tab-targets">
+    <div class="card">
+      <h2>전도 대상자</h2>
+      <button class="btn" id="addTargetBtn">+ 새 대상자 등록</button>
+      <button class="btn secondary" id="exportTargetsBtn">📊 대상자 정보 엑셀로 내보내기</button>
+      <button class="btn secondary" id="exportActivitiesBtn">📊 전도 활동 기록 엑셀로 내보내기</button>
+    </div>
+    <div class="card">
+      <div class="filter-row">
+        <select id="filterStage">
+          <option value="">전체 단계</option>
+        </select>
+        <input type="text" id="searchTarget" placeholder="이름 검색">
+      </div>
+      <div id="targetList"></div>
+    </div>
+  </div>
+
+  <!-- 누적 기록 -->
+  <div class="tab" id="tab-log">
+    <div class="card">
+      <h2>전도 활동 누적 기록</h2>
+      <div id="logList"></div>
+    </div>
+  </div>
+
+  <!-- 통계 -->
+  <div class="tab" id="tab-stats">
+    <div class="card">
+      <h2>인원별 전도 누적 현황</h2>
+      <div class="stats-grid" id="memberStats"></div>
+    </div>
+    <div class="card">
+      <h2>대상자 단계별 현황</h2>
+      <div class="stats-grid" id="stageStats"></div>
+    </div>
+  </div>
+
+  <!-- 입떼기 분석 -->
+  <div class="tab" id="tab-entry">
+    <div class="card">
+      <h2>입떼기 누적 입력 (숫자만 입력)</h2>
+      <p style="color:var(--text-secondary);font-size:14px;">각 인원별로 오늘(또는 추가할) 건수를 숫자로 입력하고 "누적에 추가"를 누르면 기존 누적 수치에 더해집니다. 스탑률은 자동 계산됩니다.</p>
+      <div style="overflow-x:auto;">
+        <table style="width:100%;border-collapse:collapse;font-size:14px;">
+          <thead>
+            <tr style="text-align:center;border-bottom:2px solid var(--border);">
+              <th style="padding:8px;text-align:left;">인원</th>
+              <th style="padding:8px;">입떼기</th>
+              <th style="padding:8px;">스탑</th>
+              <th style="padding:8px;">거절</th>
+              <th style="padding:8px;">이탈</th>
+              <th style="padding:8px;">거비</th>
+              <th style="padding:8px;">나비</th>
+              <th style="padding:8px;">인비</th>
+            </tr>
+          </thead>
+          <tbody id="entryInputBody"></tbody>
+        </table>
+      </div>
+      <button class="btn" id="addEntryBtn" style="margin-top:10px;">+ 누적에 추가</button>
+      <button class="btn secondary" id="resetEntryBtn" style="margin-top:10px;">누적 초기화 (새로고침)</button>
+    </div>
+    <div class="card">
+      <h2>인원별 입떼기 대비 스탑/이탈 누적 통계</h2>
+      <p style="color:var(--text-secondary);font-size:14px;">입떼기 = 대상자에게 처음 말을 건 건수 / 스탑 = 정착(등록) 성공 / 그 외 = 거절·이탈·거비(거리비합)·나비(나이비합)·인비(인성비합)</p>
+      <div style="overflow-x:auto;">
+        <table id="entryStatsTable" style="width:100%;border-collapse:collapse;font-size:14px;">
+          <thead>
+            <tr style="text-align:center;border-bottom:2px solid var(--border);">
+              <th style="padding:8px;text-align:left;">인원</th>
+              <th style="padding:8px;">입떼기</th>
+              <th style="padding:8px;">스탑</th>
+              <th style="padding:8px;">스탑률</th>
+              <th style="padding:8px;">거절</th>
+              <th style="padding:8px;">이탈</th>
+              <th style="padding:8px;">거비</th>
+              <th style="padding:8px;">나비</th>
+              <th style="padding:8px;">인비</th>
+            </tr>
+          </thead>
+          <tbody id="entryStatsBody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <h2>입떼기 실패 원인 분석 (전체 누적, 스탑 제외)</h2>
+      <div id="entryReasonAnalysis"></div>
+    </div>
+  </div>
+
+  <!-- 동기화 설정 -->
+  <div class="tab" id="tab-sync">
+    <div class="card">
+      <h2>팀원과 데이터 공유 (구글 시트 동기화)</h2>
+      <p style="color:var(--text-secondary);font-size:14px;">
+        구글 스프레드시트 + Apps Script로 만든 "웹앱 URL"을 한 번만 입력하면, 팀원 전체가 같은 데이터를 보고 수정할 수 있습니다.
+        모든 팀원이 동일한 URL을 입력해야 합니다. (설정 방법은 별도 안내 파일 참고)
+      </p>
+      <label>Apps Script 웹앱 URL</label>
+      <input type="text" id="syncUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+        <button class="btn" id="saveSyncUrlBtn">URL 저장</button>
+        <button class="btn secondary" id="syncPullBtn">⬇ 지금 불러오기</button>
+        <button class="btn secondary" id="syncPushBtn">⬆ 지금 올리기</button>
+      </div>
+      <div id="syncStatus" style="margin-top:10px;font-size:14px;color:var(--text-secondary);"></div>
+    </div>
+    <div class="card">
+      <h2>안내</h2>
+      <p style="color:var(--text-secondary);font-size:14px;">
+        · 데이터를 입력/체크할 때마다 자동으로 클라우드에 올라가고, 앱을 열 때 자동으로 최신 데이터를 받아옵니다.<br>
+        · 두 사람이 동시에 수정하면 더 나중에 저장한 내용이 우선됩니다. 가능하면 한 명씩 입력해주세요.<br>
+        · 인터넷이 안 되면 동기화 없이 내 기기에만 저장되며, 인터넷이 연결되면 자동으로 다시 동기화됩니다.
+      </p>
+    </div>
+  </div>
+
+</main>
+
+<!-- 대상자 등록/수정 모달 -->
+<div class="modal-overlay" id="targetModal">
+  <div class="modal">
+    <h3 id="targetModalTitle">새 대상자 등록</h3>
+    <input type="hidden" id="targetId">
+
+    <div class="section-title">1. 인-대 / 연락처 / 장소 / 찾기도구</div>
+
+    <label>인도자 (찾은 사람)</label>
+    <select id="t_finder"></select>
+
+    <label>대상자 이름 *</label>
+    <input type="text" id="t_name" placeholder="이름">
+
+    <label>나이</label>
+    <input type="text" id="t_age" placeholder="나이">
+
+    <label>성별</label>
+    <select id="t_gender">
+      <option value="여">여</option>
+      <option value="남">남</option>
+    </select>
+
+    <label>전화번호</label>
+    <input type="tel" id="t_contact" placeholder="010-0000-0000">
+
+    <label>만난 장소</label>
+    <input type="text" id="t_found_place" placeholder="예: 역곡역">
+
+    <label>찾기도구</label>
+    <select id="t_find_tool">
+      <option value="노">노 (노방)</option>
+      <option value="온">온 (온라인)</option>
+      <option value="지">지 (지인)</option>
+      <option value="쌩">쌩</option>
+    </select>
+
+    <label>전도 단계/상태</label>
+    <select id="t_stage">
+      <option value="찾1">찾1</option>
+      <option value="찾2">찾2</option>
+      <option value="정파">정파</option>
+      <option value="상담">상담</option>
+      <option value="육따">육따</option>
+      <option value="영따">영따</option>
+      <option value="복음방">복음방</option>
+      <option value="센터">센터</option>
+    </select>
+
+    <label><input type="checkbox" id="t_first_contact" style="width:auto;display:inline-block;vertical-align:middle;"> 입떼기 완료 (전도 대상자에게 처음 말을 건 상태)</label>
+
+    <label>진행 결과 (스탑 또는 중단 사유)</label>
+    <select id="t_outcome">
+      <option value="">진행중 (아직 결과 없음)</option>
+      <option value="스탑">스탑 (정착/등록 성공)</option>
+      <option value="거절">거절</option>
+      <option value="이탈">이탈</option>
+      <option value="거비">거비 (거리비합)</option>
+      <option value="나비">나비 (나이비합)</option>
+      <option value="인비">인비 (인성비합)</option>
+    </select>
+
+    <div id="centerInfoSection" style="display:none;">
+      <div class="section-title">센터 등록 정보</div>
+
+      <label>인도자 이름 (위 인도자와 다를 경우 직접 입력)</label>
+      <input type="text" id="t_center_finder_name" placeholder="실제 인도자 이름 입력">
+
+      <label>교사 (센터 인도 공동인정자, 인도자와 다를 경우)</label>
+      <select id="t_success_member">
+        <option value="">없음 (인도자와 동일)</option>
+      </select>
+
+      <label>개강월</label>
+      <input type="month" id="t_center_month">
+
+      <label>강사</label>
+      <input type="text" id="t_center_teacher" placeholder="강사 이름">
+
+      <label>전도사</label>
+      <input type="text" id="t_center_pastor" placeholder="전도사 이름">
+    </div>
+
+    <div class="section-title">2. 다음 만남 일시 &amp; 장소</div>
+
+    <label>다음 만남 일시</label>
+    <input type="datetime-local" id="t_next_meeting_time">
+
+    <label>다음 만남 장소</label>
+    <input type="text" id="t_next_meeting_place" placeholder="예: 6.17(수) 20시, 역곡역 부근">
+
+    <div class="section-title">3. 찾기 시 동행자 / 따기멘트</div>
+
+    <label>찾기 시 동행자</label>
+    <input type="text" id="t_companions" placeholder="예: 김수연">
+
+    <label>따기멘트 (고리걸린 포인트)</label>
+    <textarea id="t_hook" placeholder="예: 맛집탐방 후 양식지작성"></textarea>
+
+    <div class="section-title">4. 집 위치 (역으로 작성)</div>
+
+    <label>집 위치</label>
+    <input type="text" id="t_home_location" placeholder="예: 역곡역 부근">
+
+    <label>집 ~ 센터 소요시간</label>
+    <input type="text" id="t_home_to_center" placeholder="예: 40분">
+
+    <label>집 ~ 교회 소요시간</label>
+    <input type="text" id="t_home_to_church" placeholder="예: 1시간">
+
+    <div class="section-title">5. 학교/직장 위치 (역으로 작성)</div>
+
+    <label>학교/직장 위치</label>
+    <input type="text" id="t_school_location" placeholder="예: 광운대학교 기계쪽 전공 1학년">
+
+    <label>학교,직장 ~ 센터 소요시간</label>
+    <input type="text" id="t_school_to_center" placeholder="예: 1시간">
+
+    <label>학교,직장 ~ 교회 소요시간</label>
+    <input type="text" id="t_school_to_church" placeholder="예: 1시간50분">
+
+    <div class="section-title">6. 스케줄 / 환경</div>
+
+    <label>일주일 스케줄</label>
+    <textarea id="t_weekly_schedule" placeholder="예: 월-오전~6시전에 끝, 수금 공강, 수토 알바 13-18시(광운대근처)"></textarea>
+
+    <label>월수금 수강 가능한 환경 (O/X)</label>
+    <input type="text" id="t_mwf_available" placeholder="예: O / X / 방학하면 가능">
+
+    <label>환경특이사항 (1년 이내 계획)</label>
+    <textarea id="t_environment_note" placeholder="예: 군대, 자격증시험, 본가방문, 여행, 동아리, 알바 등"></textarea>
+
+    <div class="section-title">7. 인성</div>
+
+    <label>MBTI</label>
+    <input type="text" id="t_mbti" placeholder="예: INFP">
+
+    <label>동성애/범성애/양성애 (O/X)</label>
+    <input type="text" id="t_sexuality" placeholder="O / X (해당 시 구체적으로)">
+
+    <label>우울증/약물복용/자해 여부 (O/X)</label>
+    <input type="text" id="t_mental_health" placeholder="예: O/X (ADHD, 공황장애 등)">
+
+    <label>기질 여부 (O/X)</label>
+    <input type="text" id="t_temperament" placeholder="예: 머리떡짐, 눈못마주침, 말을잘못함, 심한경계">
+
+    <div class="section-title">8. 신성</div>
+
+    <label>신성 (종교 / 신을 믿는 여부 / S인식)</label>
+    <textarea id="t_spirituality" placeholder="종교, 신을 믿는지 여부, S(신/영적 존재)에 대한 인식을 적어주세요"></textarea>
+
+    <div class="section-title">9. 고민과 관심사</div>
+
+    <label>고민과 관심사</label>
+    <textarea id="t_concerns" placeholder="현재 고민이나 관심있는 분야를 적어주세요"></textarea>
+
+    <div class="section-title">10. 기회/위협(침요소)</div>
+
+    <label>기회</label>
+    <textarea id="t_opportunity" placeholder="전도에 긍정적인 요소(기회)를 적어주세요"></textarea>
+
+    <label>위협</label>
+    <textarea id="t_threat" placeholder="전도에 방해가 되는 요소(위협/침요소)를 적어주세요"></textarea>
+
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelTargetBtn">취소</button>
+      <button class="btn" id="saveTargetBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 전도 활동(피드백) 기록 모달 -->
+<div class="modal-overlay" id="activityModal">
+  <div class="modal">
+    <h3>전도 활동 기록 - <span id="activityTargetName"></span></h3>
+    <input type="hidden" id="activityTargetId">
+
+    <label>전도 날짜</label>
+    <input type="date" id="a_date">
+
+    <label>담당자</label>
+    <select id="a_member"></select>
+
+    <label>피드백 내용 / 수행 내용</label>
+    <textarea id="a_feedback" placeholder="오늘 만남에서 있었던 내용을 적어주세요"></textarea>
+
+    <div class="modal-actions">
+      <button class="btn secondary" id="cancelActivityBtn">취소</button>
+      <button class="btn" id="saveActivityBtn">저장</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+const DEFAULT_MEMBERS = ["강미정","이주연","송슬기","김예진","이준성"];
+const STAGES = ["찾1","찾2","정파","상담","육따","영따","복음방","센터"];
+
+const STORE_KEY = "bucheon_outreach_data_v1";
+
+function loadData(){
+  const raw = localStorage.getItem(STORE_KEY);
+  let d = null;
+  if(raw){
+    try{ d = JSON.parse(raw); }catch(e){}
+  }
+  if(!d) d = { dailyChecks:{}, targets:[], activities:[] };
+  if(!d.dailyChecks) d.dailyChecks = {};
+  if(!d.targets) d.targets = [];
+  if(!d.activities) d.activities = [];
+  if(!d.entryCounts) d.entryCounts = {};
+  if(!d.members || !Array.isArray(d.members) || d.members.length===0) d.members = DEFAULT_MEMBERS.slice();
+  if(!d.updatedAt) d.updatedAt = 0;
+  d.members.forEach(m=>{
+    if(!d.entryCounts[m]) d.entryCounts[m] = {'입떼기':0,'스탑':0,'거절':0,'이탈':0,'거비':0,'나비':0,'인비':0};
+  });
+  return d;
+}
+function saveData(skipSync){
+  data.updatedAt = Date.now();
+  localStorage.setItem(STORE_KEY, JSON.stringify(data));
+  if(!skipSync) syncPush();
+}
+
+let data = loadData();
+let MEMBERS = data.members;
+
+// ---------- 동기화 (구글 시트) ----------
+const SYNC_URL_KEY = "bucheon_outreach_sync_url";
+let syncUrl = localStorage.getItem(SYNC_URL_KEY) || '';
+let syncing = false;
+
+function setSyncStatus(msg){
+  const el = document.getElementById('syncStatus');
+  if(el) el.textContent = msg;
+}
+
+function renderCurrentTab(){
+  const activeBtn = document.querySelector('.tab-btn.active');
+  const tab = activeBtn ? activeBtn.dataset.tab : 'daily';
+  renderDaily();
+  if(tab==='targets') renderTargets();
+  if(tab==='log') renderLog();
+  if(tab==='stats') renderStats();
+  if(tab==='entry') renderEntryStats();
+}
+
+function syncPull(silent){
+  if(!syncUrl) return Promise.resolve();
+  if(!silent) setSyncStatus('불러오는 중...');
+  return fetch(syncUrl, {method:'GET'})
+    .then(res=> res.json())
+    .then(remote=>{
+      if(remote && typeof remote.updatedAt === 'number' && remote.updatedAt > data.updatedAt){
+        data = remote;
+        MEMBERS = data.members;
+        localStorage.setItem(STORE_KEY, JSON.stringify(data));
+        renderCurrentTab();
+        setSyncStatus('최신 데이터를 불러왔습니다. (마지막 동기화: ' + new Date().toLocaleTimeString() + ')');
+      }else{
+        setSyncStatus(silent ? '동기화 완료 (변경 없음, ' + new Date().toLocaleTimeString() + ')' : '이미 최신 상태입니다. (' + new Date().toLocaleTimeString() + ')');
+      }
+    })
+    .catch(err=>{
+      setSyncStatus('불러오기 실패: URL을 확인해주세요. (' + err.message + ')');
+    });
+}
+
+function syncPush(){
+  if(!syncUrl) return Promise.resolve();
+  if(syncing) return Promise.resolve();
+  syncing = true;
+  return fetch(syncUrl, {
+    method:'POST',
+    headers: {'Content-Type':'text/plain;charset=utf-8'},
+    body: JSON.stringify(data)
+  })
+    .then(res=> res.json())
+    .then(()=>{
+      setSyncStatus('동기화됨 (' + new Date().toLocaleTimeString() + ')');
+    })
+    .catch(err=>{
+      setSyncStatus('올리기 실패: 인터넷 연결 또는 URL을 확인해주세요.');
+    })
+    .finally(()=>{ syncing = false; });
+}
+
+document.getElementById('syncUrlInput').value = syncUrl;
+
+document.getElementById('saveSyncUrlBtn').addEventListener('click', ()=>{
+  const val = document.getElementById('syncUrlInput').value.trim();
+  syncUrl = val;
+  localStorage.setItem(SYNC_URL_KEY, syncUrl);
+  if(syncUrl){
+    setSyncStatus('URL이 저장되었습니다. 동기화를 시작합니다...');
+    syncPull();
+  }else{
+    setSyncStatus('URL이 삭제되었습니다. 동기화가 비활성화됩니다.');
+  }
+});
+
+document.getElementById('syncPullBtn').addEventListener('click', ()=> syncPull());
+document.getElementById('syncPushBtn').addEventListener('click', ()=>{
+  setSyncStatus('올리는 중...');
+  syncPush();
+});
+
+function todayStr(){
+  const d = new Date();
+  const tz = d.getTimezoneOffset()*60000;
+  return new Date(d - tz).toISOString().slice(0,10);
+}
+
+// ---------- TAB NAV ----------
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='targets') renderTargets();
+    if(btn.dataset.tab==='log') renderLog();
+    if(btn.dataset.tab==='stats') renderStats();
+    if(btn.dataset.tab==='entry') renderEntryStats();
+  });
+});
+
+// ---------- DAILY CHECK ----------
+const dailyDateInput = document.getElementById('dailyDate');
+dailyDateInput.value = todayStr();
+dailyDateInput.addEventListener('change', renderDaily);
+
+let editingMember = null;
+let deletingMember = null;
+
+function setMemberMsg(msg){
+  const msgEl = document.getElementById('memberMsg');
+  if(msgEl) msgEl.textContent = msg || '';
+}
+
+function renderDaily(){
+  const date = dailyDateInput.value;
+  if(!data.dailyChecks[date]) data.dailyChecks[date] = {};
+  const checks = data.dailyChecks[date];
+
+  const listEl = document.getElementById('memberList');
+  listEl.innerHTML = '';
+  MEMBERS.forEach(name=>{
+    const checked = !!checks[name];
+    const row = document.createElement('div');
+    row.className = 'member-row';
+
+    if(editingMember === name){
+      row.innerHTML = `
+        <div style="flex:1;display:flex;gap:8px;align-items:center;margin-right:10px;">
+          <input type="text" class="edit-member-input" value="${escapeHtml(name)}" style="flex:1;padding:6px;border:1px solid var(--border);border-radius:6px;">
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn small" data-save-member="${escapeHtml(name)}">저장</button>
+          <button class="btn small secondary" data-cancel-edit-member="1">취소</button>
+        </div>
+      `;
+    }else if(deletingMember === name){
+      row.innerHTML = `
+        <div>
+          <div class="member-name">${escapeHtml(name)}</div>
+          <div class="member-meta">정말 삭제할까요? (기존 기록은 유지됩니다)</div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn small danger" data-confirm-delete-member="${escapeHtml(name)}">삭제 확인</button>
+          <button class="btn small secondary" data-cancel-delete-member="1">취소</button>
+        </div>
+      `;
+    }else{
+      row.innerHTML = `
+        <div>
+          <div class="member-name">${escapeHtml(name)}</div>
+          <div class="member-meta">${checked ? '오늘 전도 완료 ✅' : '아직 체크 안 됨'}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <label class="switch">
+            <input type="checkbox" data-member="${escapeHtml(name)}" ${checked?'checked':''}>
+            <span class="slider"></span>
+          </label>
+          <button class="btn small secondary" data-edit-member="${escapeHtml(name)}">수정</button>
+          <button class="btn small danger" data-delete-member="${escapeHtml(name)}">삭제</button>
+        </div>
+      `;
+    }
+    listEl.appendChild(row);
+  });
+
+  listEl.querySelectorAll('input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', e=>{
+      const name = e.target.dataset.member;
+      data.dailyChecks[date][name] = e.target.checked;
+      saveData();
+      renderDaily();
+    });
+  });
+
+  listEl.querySelectorAll('button[data-edit-member]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      setMemberMsg('');
+      editingMember = btn.dataset.editMember;
+      deletingMember = null;
+      renderDaily();
+    });
+  });
+
+  listEl.querySelectorAll('button[data-cancel-edit-member]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      editingMember = null;
+      renderDaily();
+    });
+  });
+
+  listEl.querySelectorAll('button[data-save-member]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const oldName = btn.dataset.saveMember;
+      const inputEl = listEl.querySelector('.edit-member-input');
+      const trimmed = inputEl.value.trim();
+      setMemberMsg('');
+      if(!trimmed){ editingMember = null; renderDaily(); return; }
+      if(trimmed !== oldName && MEMBERS.includes(trimmed)){
+        setMemberMsg('이미 존재하는 이름입니다.');
+        return;
+      }
+      if(trimmed !== oldName) renameMember(oldName, trimmed);
+      editingMember = null;
+      saveData();
+      renderDaily();
+    });
+  });
+
+  listEl.querySelectorAll('button[data-delete-member]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      setMemberMsg('');
+      deletingMember = btn.dataset.deleteMember;
+      editingMember = null;
+      renderDaily();
+    });
+  });
+
+  listEl.querySelectorAll('button[data-cancel-delete-member]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      deletingMember = null;
+      renderDaily();
+    });
+  });
+
+  listEl.querySelectorAll('button[data-confirm-delete-member]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const name = btn.dataset.confirmDeleteMember;
+      if(MEMBERS.length <= 1){
+        setMemberMsg('최소 1명은 있어야 합니다.');
+        deletingMember = null;
+        renderDaily();
+        return;
+      }
+      const idx = MEMBERS.indexOf(name);
+      if(idx>=0) MEMBERS.splice(idx,1);
+      deletingMember = null;
+      saveData();
+      renderDaily();
+    });
+  });
+
+  // summary
+  const summaryEl = document.getElementById('dailySummary');
+  const doneCount = MEMBERS.filter(n=>checks[n]).length;
+  summaryEl.innerHTML = `<div class="summary-pill">${date} 전도 완료: ${doneCount} / ${MEMBERS.length}명</div>`;
+}
+
+function addMember(){
+  const input = document.getElementById('newMemberInput');
+  const trimmed = input.value.trim();
+  setMemberMsg('');
+  if(!trimmed) return;
+  if(MEMBERS.includes(trimmed)){ setMemberMsg('이미 존재하는 이름입니다.'); return; }
+  MEMBERS.push(trimmed);
+  if(!data.entryCounts[trimmed]) data.entryCounts[trimmed] = {'입떼기':0,'스탑':0,'거절':0,'이탈':0,'거비':0,'나비':0,'인비':0};
+  saveData();
+  input.value = '';
+  renderDaily();
+}
+
+document.getElementById('addMemberBtn').addEventListener('click', addMember);
+document.getElementById('newMemberInput').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') addMember();
+});
+
+function renameMember(oldName, newName){
+  // 인원 목록
+  const idx = MEMBERS.indexOf(oldName);
+  if(idx>=0) MEMBERS[idx] = newName;
+
+  // 오늘 체크 기록
+  Object.values(data.dailyChecks).forEach(checks=>{
+    if(oldName in checks){
+      checks[newName] = checks[oldName];
+      delete checks[oldName];
+    }
+  });
+
+  // 입떼기 누적 통계
+  if(data.entryCounts[oldName]){
+    data.entryCounts[newName] = data.entryCounts[oldName];
+    delete data.entryCounts[oldName];
+  }
+
+  // 대상자 인도자/전도성공 담당자
+  data.targets.forEach(t=>{
+    if(t.finder === oldName) t.finder = newName;
+    if(t.successMember === oldName) t.successMember = newName;
+  });
+
+  // 전도 활동 기록
+  data.activities.forEach(a=>{
+    if(a.member === oldName) a.member = newName;
+  });
+}
+
+// ---------- TARGETS ----------
+const targetModal = document.getElementById('targetModal');
+document.getElementById('addTargetBtn').addEventListener('click', ()=> openTargetModal());
+document.getElementById('cancelTargetBtn').addEventListener('click', ()=> targetModal.classList.remove('active'));
+
+function toggleCenterInfoSection(){
+  const section = document.getElementById('centerInfoSection');
+  section.style.display = (document.getElementById('t_stage').value === '센터') ? '' : 'none';
+}
+document.getElementById('t_stage').addEventListener('change', toggleCenterInfoSection);
+
+function openTargetModal(target){
+  document.getElementById('targetModalTitle').textContent = target ? '대상자 정보 수정' : '새 대상자 등록';
+  document.getElementById('targetId').value = target ? target.id : '';
+
+  // 인도자 select 채우기
+  const finderSelect = document.getElementById('t_finder');
+  finderSelect.innerHTML = '';
+  MEMBERS.forEach(m=>{
+    const opt = document.createElement('option');
+    opt.value = m; opt.textContent = m;
+    finderSelect.appendChild(opt);
+  });
+
+  // 전도 성공 담당자 select 채우기
+  const successSelect = document.getElementById('t_success_member');
+  successSelect.innerHTML = '<option value="">없음 (인도자와 동일)</option>';
+  MEMBERS.forEach(m=>{
+    const opt = document.createElement('option');
+    opt.value = m; opt.textContent = m;
+    successSelect.appendChild(opt);
+  });
+
+  document.getElementById('t_finder').value = target ? (target.finder || MEMBERS[0]) : MEMBERS[0];
+  document.getElementById('t_success_member').value = target ? (target.successMember || '') : '';
+  document.getElementById('t_name').value = target ? target.name : '';
+  document.getElementById('t_age').value = target ? target.age : '';
+  document.getElementById('t_gender').value = target ? target.gender : '여';
+  document.getElementById('t_contact').value = target ? target.contact : '';
+  document.getElementById('t_found_place').value = target ? target.foundPlace : '';
+  document.getElementById('t_find_tool').value = target ? (target.findTool || '노') : '노';
+  document.getElementById('t_stage').value = target ? target.stage : '찾1';
+
+  document.getElementById('t_first_contact').checked = target ? !!target.firstContact : false;
+  document.getElementById('t_outcome').value = target ? (target.outcome || '') : '';
+  document.getElementById('t_center_finder_name').value = target ? (target.centerFinderName || '') : '';
+  document.getElementById('t_center_month').value = target ? (target.centerMonth || '') : '';
+  document.getElementById('t_center_teacher').value = target ? (target.centerTeacher || '') : '';
+  document.getElementById('t_center_pastor').value = target ? (target.centerPastor || '') : '';
+  toggleCenterInfoSection();
+
+  document.getElementById('t_next_meeting_time').value = target ? target.nextMeetingTime : '';
+  document.getElementById('t_next_meeting_place').value = target ? target.nextMeetingPlace : '';
+
+  document.getElementById('t_companions').value = target ? target.companions : '';
+  document.getElementById('t_hook').value = target ? target.hook : '';
+
+  document.getElementById('t_home_location').value = target ? target.homeLocation : '';
+  document.getElementById('t_home_to_center').value = target ? target.homeToCenter : '';
+  document.getElementById('t_home_to_church').value = target ? target.homeToChurch : '';
+
+  document.getElementById('t_school_location').value = target ? target.schoolLocation : '';
+  document.getElementById('t_school_to_center').value = target ? target.schoolToCenter : '';
+  document.getElementById('t_school_to_church').value = target ? target.schoolToChurch : '';
+
+  document.getElementById('t_weekly_schedule').value = target ? target.weeklySchedule : '';
+  document.getElementById('t_mwf_available').value = target ? target.mwfAvailable : '';
+  document.getElementById('t_environment_note').value = target ? target.environmentNote : '';
+
+  document.getElementById('t_mbti').value = target ? target.mbti : '';
+  document.getElementById('t_sexuality').value = target ? target.sexuality : '';
+  document.getElementById('t_mental_health').value = target ? target.mentalHealth : '';
+  document.getElementById('t_temperament').value = target ? target.temperament : '';
+
+  document.getElementById('t_spirituality').value = target ? target.spirituality : '';
+  document.getElementById('t_concerns').value = target ? target.concerns : '';
+  document.getElementById('t_opportunity').value = target ? target.opportunity : '';
+  document.getElementById('t_threat').value = target ? target.threat : '';
+
+  targetModal.classList.add('active');
+}
+
+document.getElementById('saveTargetBtn').addEventListener('click', ()=>{
+  const name = document.getElementById('t_name').value.trim();
+  if(!name){ alert('이름을 입력해주세요.'); return; }
+  const id = document.getElementById('targetId').value;
+  const obj = {
+    id: id || ('t'+Date.now()),
+    finder: document.getElementById('t_finder').value,
+    firstContact: document.getElementById('t_first_contact').checked,
+    outcome: document.getElementById('t_outcome').value,
+    successMember: document.getElementById('t_success_member').value,
+    centerFinderName: document.getElementById('t_center_finder_name').value.trim(),
+    centerMonth: document.getElementById('t_center_month').value,
+    centerTeacher: document.getElementById('t_center_teacher').value.trim(),
+    centerPastor: document.getElementById('t_center_pastor').value.trim(),
+    name: name,
+    age: document.getElementById('t_age').value.trim(),
+    gender: document.getElementById('t_gender').value,
+    contact: document.getElementById('t_contact').value.trim(),
+    foundPlace: document.getElementById('t_found_place').value.trim(),
+    findTool: document.getElementById('t_find_tool').value,
+    stage: document.getElementById('t_stage').value,
+
+    nextMeetingTime: document.getElementById('t_next_meeting_time').value,
+    nextMeetingPlace: document.getElementById('t_next_meeting_place').value.trim(),
+
+    companions: document.getElementById('t_companions').value.trim(),
+    hook: document.getElementById('t_hook').value.trim(),
+
+    homeLocation: document.getElementById('t_home_location').value.trim(),
+    homeToCenter: document.getElementById('t_home_to_center').value.trim(),
+    homeToChurch: document.getElementById('t_home_to_church').value.trim(),
+
+    schoolLocation: document.getElementById('t_school_location').value.trim(),
+    schoolToCenter: document.getElementById('t_school_to_center').value.trim(),
+    schoolToChurch: document.getElementById('t_school_to_church').value.trim(),
+
+    weeklySchedule: document.getElementById('t_weekly_schedule').value.trim(),
+    mwfAvailable: document.getElementById('t_mwf_available').value.trim(),
+    environmentNote: document.getElementById('t_environment_note').value.trim(),
+
+    mbti: document.getElementById('t_mbti').value.trim(),
+    sexuality: document.getElementById('t_sexuality').value.trim(),
+    mentalHealth: document.getElementById('t_mental_health').value.trim(),
+    temperament: document.getElementById('t_temperament').value.trim(),
+
+    spirituality: document.getElementById('t_spirituality').value.trim(),
+    concerns: document.getElementById('t_concerns').value.trim(),
+    opportunity: document.getElementById('t_opportunity').value.trim(),
+    threat: document.getElementById('t_threat').value.trim(),
+
+    createdAt: id ? data.targets.find(t=>t.id===id).createdAt : todayStr()
+  };
+  if(id){
+    const idx = data.targets.findIndex(t=>t.id===id);
+    data.targets[idx] = obj;
+  }else{
+    data.targets.push(obj);
+  }
+  saveData();
+  targetModal.classList.remove('active');
+  renderTargets();
+});
+
+document.getElementById('filterStage').addEventListener('change', renderTargets);
+document.getElementById('searchTarget').addEventListener('input', renderTargets);
+
+function renderTargets(){
+  // populate stage filter once
+  const stageFilter = document.getElementById('filterStage');
+  if(stageFilter.options.length <= 1){
+    STAGES.forEach(s=>{
+      const opt = document.createElement('option');
+      opt.value = s; opt.textContent = s;
+      stageFilter.appendChild(opt);
+    });
+  }
+
+  const stageVal = stageFilter.value;
+  const searchVal = document.getElementById('searchTarget').value.trim().toLowerCase();
+
+  const listEl = document.getElementById('targetList');
+  listEl.innerHTML = '';
+
+  let targets = data.targets.slice().sort((a,b)=> (b.createdAt||'').localeCompare(a.createdAt||''));
+  if(stageVal) targets = targets.filter(t=>t.stage===stageVal);
+  if(searchVal) targets = targets.filter(t=>t.name.toLowerCase().includes(searchVal));
+
+  if(targets.length===0){
+    listEl.innerHTML = '<div class="empty">등록된 대상자가 없습니다.</div>';
+    return;
+  }
+
+  targets.forEach(t=>{
+    const activityCount = data.activities.filter(a=>a.targetId===t.id).length;
+    const card = document.createElement('div');
+    card.className = 'target-card';
+    card.innerHTML = `
+      <div class="top-row">
+        <div>
+          <div class="name">${escapeHtml(t.name)} ${t.age?'('+escapeHtml(t.age)+'세':''}${t.gender? (t.age?', ':'(')+escapeHtml(t.gender):''}${(t.age||t.gender)?')':''}</div>
+          ${t.finder ? '<div class="finder-line">인도자: '+escapeHtml(t.finder)+'</div>' : ''}
+        </div>
+        <div class="stage-badge">${escapeHtml(t.stage)}</div>
+      </div>
+      <div class="info">
+        ${t.finder ? '🧑‍🤝‍🧑 인도자: '+escapeHtml(t.finder)+'<br>' : ''}
+        ${t.centerFinderName ? '✍️ 실제 인도자 이름: '+escapeHtml(t.centerFinderName)+'<br>' : ''}
+        ${t.successMember ? '🏆 교사(전도 성공 담당자): '+escapeHtml(t.successMember)+'<br>' : ''}
+        ${t.centerMonth ? '🗓️ 개강월: '+escapeHtml(t.centerMonth)+'<br>' : ''}
+        ${t.centerTeacher ? '👨‍🏫 강사: '+escapeHtml(t.centerTeacher)+'<br>' : ''}
+        ${t.centerPastor ? '⛪ 전도사: '+escapeHtml(t.centerPastor)+'<br>' : ''}
+        ${t.contact ? '📞 '+escapeHtml(t.contact)+'<br>' : ''}
+        ${t.foundPlace ? '📍 만난 장소: '+escapeHtml(t.foundPlace)+'<br>' : ''}
+        ${t.findTool ? '🚩 찾기도구: '+escapeHtml(t.findTool)+'<br>' : ''}
+        ${t.firstContact ? '🗣️ 입떼기 완료<br>' : ''}
+        ${t.outcome ? '📋 진행 결과: '+escapeHtml(t.outcome)+'<br>' : ''}
+        ${t.nextMeetingTime ? '📌 다음 만남: '+escapeHtml(t.nextMeetingTime.replace('T',' '))+(t.nextMeetingPlace? ' @ '+escapeHtml(t.nextMeetingPlace):'')+'<br>' : (t.nextMeetingPlace? '📌 다음 만남: '+escapeHtml(t.nextMeetingPlace)+'<br>' : '')}
+        ${t.companions ? '👥 찾기시 동행자: '+escapeHtml(t.companions)+'<br>' : ''}
+        ${t.hook ? '🪝 따기멘트: '+escapeHtml(t.hook)+'<br>' : ''}
+        ${t.homeLocation ? '🏠 집위치: '+escapeHtml(t.homeLocation)+'<br>' : ''}
+        ${t.homeToCenter ? '　- 집~센터: '+escapeHtml(t.homeToCenter)+'<br>' : ''}
+        ${t.homeToChurch ? '　- 집~교회: '+escapeHtml(t.homeToChurch)+'<br>' : ''}
+        ${t.schoolLocation ? '🏫 학교/직장위치: '+escapeHtml(t.schoolLocation)+'<br>' : ''}
+        ${t.schoolToCenter ? '　- 학교,직장~센터: '+escapeHtml(t.schoolToCenter)+'<br>' : ''}
+        ${t.schoolToChurch ? '　- 학교,직장~교회: '+escapeHtml(t.schoolToChurch)+'<br>' : ''}
+        ${t.weeklySchedule ? '📅 일주일 스케줄: '+escapeHtml(t.weeklySchedule)+'<br>' : ''}
+        ${t.mwfAvailable ? '　- 월수금 수강가능(O/X): '+escapeHtml(t.mwfAvailable)+'<br>' : ''}
+        ${t.environmentNote ? '🌱 환경특이사항(1년이내계획): '+escapeHtml(t.environmentNote)+'<br>' : ''}
+        ${t.mbti ? '🧩 MBTI: '+escapeHtml(t.mbti)+'<br>' : ''}
+        ${t.sexuality ? '⚠️ 동성애/범성애/양성애(O/X): '+escapeHtml(t.sexuality)+'<br>' : ''}
+        ${t.mentalHealth ? '⚠️ 우울증/약물/자해(O/X): '+escapeHtml(t.mentalHealth)+'<br>' : ''}
+        ${t.temperament ? '🙂 기질여부: '+escapeHtml(t.temperament)+'<br>' : ''}
+        ${t.spirituality ? '🙏 신성: '+escapeHtml(t.spirituality)+'<br>' : ''}
+        ${t.concerns ? '💭 고민/관심사: '+escapeHtml(t.concerns)+'<br>' : ''}
+        ${t.opportunity ? '✅ 기회: '+escapeHtml(t.opportunity)+'<br>' : ''}
+        ${t.threat ? '⚠️ 위협(침요소): '+escapeHtml(t.threat)+'<br>' : ''}
+        누적 전도 횟수: ${activityCount}회
+      </div>
+      <div class="actions">
+        <button class="btn small" data-action="activity" data-id="${t.id}">전도 기록 추가</button>
+        <button class="btn small secondary" data-action="edit" data-id="${t.id}">수정</button>
+        <button class="btn small danger" data-action="delete" data-id="${t.id}">삭제</button>
+      </div>
+    `;
+    listEl.appendChild(card);
+  });
+
+  listEl.querySelectorAll('.target-card').forEach(card=>{
+    card.querySelector('.top-row').addEventListener('click', ()=>{
+      card.classList.toggle('open');
+    });
+  });
+
+  listEl.querySelectorAll('button[data-action]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const id = btn.dataset.id;
+      const target = data.targets.find(t=>t.id===id);
+      if(btn.dataset.action==='edit'){
+        openTargetModal(target);
+      }else if(btn.dataset.action==='delete'){
+        if(confirm(`${target.name} 님의 정보를 삭제하시겠습니까? 관련 전도 기록도 함께 삭제됩니다.`)){
+          data.targets = data.targets.filter(t=>t.id!==id);
+          data.activities = data.activities.filter(a=>a.targetId!==id);
+          saveData();
+          renderTargets();
+        }
+      }else if(btn.dataset.action==='activity'){
+        openActivityModal(target);
+      }
+    });
+  });
+}
+
+// ---------- ACTIVITY (전도 기록) ----------
+const activityModal = document.getElementById('activityModal');
+document.getElementById('cancelActivityBtn').addEventListener('click', ()=> activityModal.classList.remove('active'));
+
+function openActivityModal(target){
+  document.getElementById('activityTargetId').value = target.id;
+  document.getElementById('activityTargetName').textContent = target.name;
+  document.getElementById('a_date').value = todayStr();
+  document.getElementById('a_feedback').value = '';
+
+  const memberSelect = document.getElementById('a_member');
+  memberSelect.innerHTML = '';
+  MEMBERS.forEach(m=>{
+    const opt = document.createElement('option');
+    opt.value = m; opt.textContent = m;
+    memberSelect.appendChild(opt);
+  });
+
+  activityModal.classList.add('active');
+}
+
+document.getElementById('saveActivityBtn').addEventListener('click', ()=>{
+  const targetId = document.getElementById('activityTargetId').value;
+  const entry = {
+    id: 'a'+Date.now(),
+    targetId: targetId,
+    date: document.getElementById('a_date').value || todayStr(),
+    member: document.getElementById('a_member').value,
+    feedback: document.getElementById('a_feedback').value.trim()
+  };
+  data.activities.push(entry);
+  saveData();
+  activityModal.classList.remove('active');
+  renderTargets();
+});
+
+// ---------- LOG ----------
+function renderLog(){
+  const listEl = document.getElementById('logList');
+  listEl.innerHTML = '';
+
+  MEMBERS.forEach(m=>{
+    const myActivities = data.activities
+      .filter(a=>a.member===m)
+      .slice()
+      .sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+    const myTargets = data.targets.filter(t=>t.finder===m);
+    const mySuccesses = data.targets.filter(t=>t.stage==='센터' && (t.successMember ? t.successMember===m : t.finder===m));
+
+    const card = document.createElement('div');
+    card.className = 'member-log-card';
+
+    let bodyHtml = '';
+
+    bodyHtml += `<div class="log-section-title">전도 성공 (센터 인도, ${mySuccesses.length}명)</div>`;
+    if(mySuccesses.length===0){
+      bodyHtml += `<div class="empty">아직 센터로 인도한 대상자가 없습니다.</div>`;
+    }else{
+      mySuccesses
+        .slice()
+        .sort((a,b)=> (b.createdAt||'').localeCompare(a.createdAt||''))
+        .forEach(t=>{
+          bodyHtml += `
+            <div class="log-entry">
+              <div><strong>${escapeHtml(t.name)}</strong> <span class="stage-badge">${escapeHtml(t.stage)}</span></div>
+              <div class="meta">인도자: ${escapeHtml(t.finder||'-')}${t.successMember ? ' · 성공 담당자: '+escapeHtml(t.successMember) : ''}</div>
+            </div>
+          `;
+        });
+    }
+
+    bodyHtml += `<div class="log-section-title">인도한 대상자 (${myTargets.length}명)</div>`;
+    if(myTargets.length===0){
+      bodyHtml += `<div class="empty">아직 인도한 대상자가 없습니다.</div>`;
+    }else{
+      myTargets
+        .slice()
+        .sort((a,b)=> (b.createdAt||'').localeCompare(a.createdAt||''))
+        .forEach(t=>{
+          bodyHtml += `
+            <div class="log-entry">
+              <div><strong>${escapeHtml(t.name)}</strong> <span class="stage-badge">${escapeHtml(t.stage)}</span></div>
+              <div class="meta">등록일: ${escapeHtml(t.createdAt||'')}${t.foundPlace ? ' · 만난 장소: '+escapeHtml(t.foundPlace) : ''}${t.findTool ? ' · 찾기도구: '+escapeHtml(t.findTool) : ''}</div>
+            </div>
+          `;
+        });
+    }
+
+    bodyHtml += `<div class="log-section-title">전도 활동 기록 (${myActivities.length}건)</div>`;
+    if(myActivities.length===0){
+      bodyHtml += `<div class="empty">아직 활동 기록이 없습니다.</div>`;
+    }else{
+      myActivities.forEach(e=>{
+        const target = data.targets.find(t=>t.id===e.targetId);
+        bodyHtml += `
+          <div class="log-entry">
+            <div><strong>${escapeHtml(target ? target.name : '(삭제된 대상자)')}</strong> - ${escapeHtml(e.feedback || '(내용 없음)')}</div>
+            <div class="meta">${escapeHtml(e.date)}${target ? ' · 현재 단계: '+escapeHtml(target.stage) : ''}</div>
+          </div>
+        `;
+      });
+    }
+
+    card.innerHTML = `
+      <div class="member-log-header">
+        <div>
+          <div class="name">${escapeHtml(m)}</div>
+          <div class="counts">전도 성공 ${mySuccesses.length}명 · 인도한 대상자 ${myTargets.length}명 · 활동 기록 ${myActivities.length}건</div>
+        </div>
+      </div>
+      <div class="member-log-body">${bodyHtml}</div>
+    `;
+
+    card.querySelector('.member-log-header').addEventListener('click', ()=>{
+      card.classList.toggle('open');
+    });
+
+    listEl.appendChild(card);
+  });
+}
+
+// ---------- STATS ----------
+function renderStats(){
+  // 인원별 전도 일수 (체크박스 기준) + 대상자 접촉 횟수
+  const memberStatsEl = document.getElementById('memberStats');
+  memberStatsEl.innerHTML = '';
+  MEMBERS.forEach(m=>{
+    let dayCount = 0;
+    Object.values(data.dailyChecks).forEach(day=>{
+      if(day[m]) dayCount++;
+    });
+    const activityCount = data.activities.filter(a=>a.member===m).length;
+    const successCount = data.targets.filter(t=>t.stage==='센터' && (t.successMember ? t.successMember===m : t.finder===m)).length;
+    const box = document.createElement('div');
+    box.className = 'stat-box';
+    box.innerHTML = `<div class="num">${dayCount}</div><div class="label">${m} - 전도 체크일수</div>`;
+    memberStatsEl.appendChild(box);
+    const box2 = document.createElement('div');
+    box2.className = 'stat-box';
+    box2.innerHTML = `<div class="num">${activityCount}</div><div class="label">${m} - 대상자 접촉 횟수</div>`;
+    memberStatsEl.appendChild(box2);
+    const box3 = document.createElement('div');
+    box3.className = 'stat-box';
+    box3.innerHTML = `<div class="num">${successCount}</div><div class="label">${m} - 전도 성공(센터)</div>`;
+    memberStatsEl.appendChild(box3);
+  });
+
+  // 단계별 대상자 수
+  const stageStatsEl = document.getElementById('stageStats');
+  stageStatsEl.innerHTML = '';
+  STAGES.forEach(s=>{
+    const count = data.targets.filter(t=>t.stage===s).length;
+    const box = document.createElement('div');
+    box.className = 'stat-box';
+    box.innerHTML = `<div class="num">${count}</div><div class="label">${s}</div>`;
+    stageStatsEl.appendChild(box);
+  });
+}
+
+// ---------- 입떼기 분석 ----------
+const ENTRY_KEYS = ['입떼기','스탑','거절','이탈','거비','나비','인비'];
+
+document.getElementById('addEntryBtn').addEventListener('click', ()=>{
+  MEMBERS.forEach(m=>{
+    ENTRY_KEYS.forEach(k=>{
+      const input = document.getElementById('entryInput_'+m+'_'+k);
+      if(!input) return;
+      const val = parseInt(input.value, 10);
+      if(!isNaN(val) && val !== 0){
+        data.entryCounts[m][k] = (data.entryCounts[m][k] || 0) + val;
+      }
+      input.value = '';
+    });
+  });
+  saveData();
+  renderEntryStats();
+});
+
+document.getElementById('resetEntryBtn').addEventListener('click', ()=>{
+  if(!confirm('입떼기 누적 통계를 모두 0으로 초기화합니다. 계속할까요?')) return;
+  MEMBERS.forEach(m=>{
+    ENTRY_KEYS.forEach(k=>{
+      data.entryCounts[m][k] = 0;
+    });
+  });
+  saveData();
+  renderEntryStats();
+});
+
+function renderEntryStats(){
+  // 입력 테이블
+  const inputBody = document.getElementById('entryInputBody');
+  inputBody.innerHTML = '';
+  MEMBERS.forEach(m=>{
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid var(--border)';
+    let cells = `<td style="padding:8px;">${escapeHtml(m)}</td>`;
+    ENTRY_KEYS.forEach(k=>{
+      cells += `<td style="padding:8px;text-align:center;"><input type="number" id="entryInput_${m}_${k}" placeholder="0" style="width:60px;text-align:center;"></td>`;
+    });
+    tr.innerHTML = cells;
+    inputBody.appendChild(tr);
+  });
+
+  // 누적 통계 테이블
+  const tbody = document.getElementById('entryStatsBody');
+  tbody.innerHTML = '';
+
+  const total = {'입떼기':0,'스탑':0,'거절':0,'이탈':0,'거비':0,'나비':0,'인비':0};
+
+  MEMBERS.forEach(m=>{
+    const counts = data.entryCounts[m];
+    ENTRY_KEYS.forEach(k=> total[k] += (counts[k] || 0));
+    const stopRate = counts['입떼기']>0 ? Math.round(counts['스탑']/counts['입떼기']*1000)/10 : 0;
+
+    const tr = document.createElement('tr');
+    tr.style.borderBottom = '1px solid var(--border)';
+    tr.innerHTML = `
+      <td style="padding:8px;">${escapeHtml(m)}</td>
+      <td style="padding:8px;text-align:center;">${counts['입떼기']}</td>
+      <td style="padding:8px;text-align:center;">${counts['스탑']}</td>
+      <td style="padding:8px;text-align:center;">${stopRate}%</td>
+      <td style="padding:8px;text-align:center;">${counts['거절']}</td>
+      <td style="padding:8px;text-align:center;">${counts['이탈']}</td>
+      <td style="padding:8px;text-align:center;">${counts['거비']}</td>
+      <td style="padding:8px;text-align:center;">${counts['나비']}</td>
+      <td style="padding:8px;text-align:center;">${counts['인비']}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // 전체 합계 행
+  {
+    const stopRate = total['입떼기']>0 ? Math.round(total['스탑']/total['입떼기']*1000)/10 : 0;
+    const tr = document.createElement('tr');
+    tr.style.borderTop = '2px solid var(--border)';
+    tr.style.fontWeight = 'bold';
+    tr.innerHTML = `
+      <td style="padding:8px;">전체</td>
+      <td style="padding:8px;text-align:center;">${total['입떼기']}</td>
+      <td style="padding:8px;text-align:center;">${total['스탑']}</td>
+      <td style="padding:8px;text-align:center;">${stopRate}%</td>
+      <td style="padding:8px;text-align:center;">${total['거절']}</td>
+      <td style="padding:8px;text-align:center;">${total['이탈']}</td>
+      <td style="padding:8px;text-align:center;">${total['거비']}</td>
+      <td style="padding:8px;text-align:center;">${total['나비']}</td>
+      <td style="padding:8px;text-align:center;">${total['인비']}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  // 전체 입떼기 실패 원인 분석 (스탑 제외)
+  const reasonEl = document.getElementById('entryReasonAnalysis');
+  if(reasonEl){
+    const failKeys = ['거절','이탈','거비','나비','인비'];
+    const failTotal = failKeys.reduce((sum,k)=> sum + total[k], 0);
+    if(failTotal===0){
+      reasonEl.innerHTML = '<div class="empty">아직 누적된 입떼기 실패 기록(거절/이탈/거비/나비/인비)이 없습니다.</div>';
+    }else{
+      let html = '<div class="stats-grid">';
+      failKeys.forEach(k=>{
+        const pct = Math.round(total[k]/failTotal*1000)/10;
+        html += `<div class="stat-box"><div class="num">${total[k]} (${pct}%)</div><div class="label">${k}</div></div>`;
+      });
+      html += '</div>';
+      reasonEl.innerHTML = html;
+    }
+  }
+}
+
+// ---------- EXCEL EXPORT ----------
+function csvCell(val){
+  if(val===undefined || val===null) val = '';
+  val = String(val).replace(/\r?\n/g,' ');
+  if(val.includes('"') || val.includes(',') || val.includes('\n')){
+    val = '"' + val.replace(/"/g,'""') + '"';
+  }
+  return val;
+}
+
+function downloadCsv(filename, rows){
+  const csv = rows.map(r=> r.map(csvCell).join(',')).join('\r\n');
+  const blob = new Blob(['﻿'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('exportTargetsBtn').addEventListener('click', ()=>{
+  const header = [
+    '인도자','이름','나이','성별','연락처','만난장소','찾기도구','전도단계','입떼기','진행결과',
+    '실제인도자이름','교사(성공담당자)','개강월','강사','전도사',
+    '다음만남일시','다음만남장소','찾기시동행자','따기멘트',
+    '집위치','집~센터소요시간','집~교회소요시간',
+    '학교/직장위치','학교,직장~센터소요시간','학교,직장~교회소요시간',
+    '일주일스케줄','월수금수강가능','환경특이사항',
+    'MBTI','동성애/범성애/양성애','우울증/약물/자해','기질여부',
+    '신성','고민/관심사','기회','위협','등록일','누적전도횟수'
+  ];
+  const rows = [header];
+  data.targets.forEach(t=>{
+    const activityCount = data.activities.filter(a=>a.targetId===t.id).length;
+    rows.push([
+      t.finder, t.name, t.age, t.gender, t.contact, t.foundPlace, t.findTool, t.stage,
+      t.firstContact ? '완료' : '', t.outcome,
+      t.centerFinderName, t.successMember, t.centerMonth, t.centerTeacher, t.centerPastor,
+      t.nextMeetingTime, t.nextMeetingPlace, t.companions, t.hook,
+      t.homeLocation, t.homeToCenter, t.homeToChurch,
+      t.schoolLocation, t.schoolToCenter, t.schoolToChurch,
+      t.weeklySchedule, t.mwfAvailable, t.environmentNote,
+      t.mbti, t.sexuality, t.mentalHealth, t.temperament,
+      t.spirituality, t.concerns, t.opportunity, t.threat, t.createdAt, activityCount
+    ]);
+  });
+  downloadCsv('전도대상자_'+todayStr()+'.csv', rows);
+});
+
+document.getElementById('exportActivitiesBtn').addEventListener('click', ()=>{
+  const header = ['날짜','담당자','대상자','현재단계','피드백'];
+  const rows = [header];
+  data.activities
+    .slice()
+    .sort((a,b)=> a.date.localeCompare(b.date) || a.id.localeCompare(b.id))
+    .forEach(e=>{
+      const target = data.targets.find(t=>t.id===e.targetId);
+      rows.push([
+        e.date, e.member, target ? target.name : '(삭제된 대상자)', target ? target.stage : '', e.feedback
+      ]);
+    });
+  downloadCsv('전도활동기록_'+todayStr()+'.csv', rows);
+});
+
+function escapeHtml(str){
+  if(!str) return '';
+  return str.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// init
+renderDaily();
+if(syncUrl){
+  syncPull().then(()=> renderCurrentTab());
+  setInterval(()=> syncPull(true), 20000);
+}
+
+// ---------- PWA: 서비스워커 등록 ----------
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+  });
+}
+</script>
+
+</body>
+</html>
